@@ -1,0 +1,245 @@
+{
+  "name": "Velox AI WhatsApp Demo Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "velox-wa-demo",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ],
+      "id": "webhook-1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.event }}",
+              "value2": "messages.upsert"
+            }
+          ]
+        }
+      },
+      "name": "Is Message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        300,
+        300
+      ],
+      "id": "if-1"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.data.message.conversation || $json.data.message.extendedTextMessage.text || \"\" }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": ".*(service|خدمات).*",
+              "outputKey": "services"
+            },
+            {
+              "value2": ".*(pricing|أسعار).*",
+              "outputKey": "pricing"
+            },
+            {
+              "value2": ".*(book|حجز).*",
+              "outputKey": "book"
+            }
+          ]
+        },
+        "fallbackOutput": "welcome"
+      },
+      "name": "Intent Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ],
+      "id": "switch-1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8088/message/sendText/Velox",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "HmA$11678243$"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $node[\"Webhook\"].json.data.key.remoteJid }}\",\n  \"text\": \"🏗️ *Velox AI Services*\\n\\nWe specialize in:\\n1️⃣ *WhatsApp AI Support Bots* — 24/7 bilingual support\\n2️⃣ *Automated Content Engines* — Multi-platform social publishing\\n3️⃣ *Lead Qualification Systems* — CRM-integrated pipelines\\n4️⃣ *Custom AI Agent Deployments* — Full process automation\\n\\nReply with *Pricing* to see our rates.\"\n}",
+        "options": {}
+      },
+      "name": "Send Services",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        800,
+        100
+      ],
+      "id": "hr-services"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8088/message/sendText/Velox",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "HmA$11678243$"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $node[\"Webhook\"].json.data.key.remoteJid }}\",\n  \"text\": \"💰 *Velox AI Pricing*\\n\\n• *Quick Wins:* $500 - $1,500 (Single workflows)\\n• *Workflow Systems:* $2,000 - $5,000 (Multi-step pipelines)\\n• *AI Agent Deployments:* $5,000 - $15,000+ (Enterprise agents)\\n• *Managed Retainer:* $1,000 - $3,000/mo\\n\\nReply with *Book* to schedule a consultation.\"\n}",
+        "options": {}
+      },
+      "name": "Send Pricing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        800,
+        300
+      ],
+      "id": "hr-pricing"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8088/message/sendText/Velox",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "HmA$11678243$"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $node[\"Webhook\"].json.data.key.remoteJid }}\",\n  \"text\": \"📅 *Book Your Consultation*\\n\\nReady to automate your business? Choose a time that works for you here:\\n\\n🔗 [Link to Calendly/Booking Page]\\n\\nI'll notify Hisham immediately once you've booked!\"\n}",
+        "options": {}
+      },
+      "name": "Send Booking",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        800,
+        500
+      ],
+      "id": "hr-booking"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8088/message/sendText/Velox",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "HmA$11678243$"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $node[\"Webhook\"].json.data.key.remoteJid }}\",\n  \"text\": \"👋 Welcome to *Velox AI Automation Hub*!\\n\\nI'm your virtual assistant. How can I help you scale today?\\n\\nOptions:\\n• *Services* — What we can build for you\\n• *Pricing* — Investment tiers\\n• *Book* — Schedule a consultation\"\n}",
+        "options": {}
+      },
+      "name": "Send Welcome",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        800,
+        700
+      ],
+      "id": "hr-welcome"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Is Message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Message?": {
+      "main": [
+        [
+          {
+            "node": "Intent Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Router": {
+      "main": [
+        [
+          {
+            "node": "Send Services",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Pricing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Booking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

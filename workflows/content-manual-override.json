@@ -1,0 +1,182 @@
+{
+  "name": "Content Engine - Manual Override",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "velox-content-override",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ],
+      "id": "webhook-content"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "topic",
+              "value": "={{ $json.body.topic }}"
+            },
+            {
+              "name": "custom_content",
+              "value": "={{ $json.body.content || \"\" }}"
+            },
+            {
+              "name": "platforms",
+              "value": "={{ $json.body.platforms || [\"linkedin\", \"twitter\", \"facebook\", \"instagram\", \"telegram\", \"whatsapp\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Extract Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        300,
+        300
+      ],
+      "id": "set-inputs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $node[\"Extract Inputs\"].json.custom_content }}",
+              "operation": "isEmpty"
+            }
+          ]
+        }
+      },
+      "name": "Need Content?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ],
+      "id": "if-need-content"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer gsk_vR3OaVunK3o7zY8yS9X5WGdyb3FYN1Z4y6zQ8R2S7T9u0v1w2x3"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a high-impact social media strategist. Generate professional, solution-oriented content in both English and Arabic.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Generate a social media post about this topic: {{ $node[\"Extract Inputs\"].json.topic }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "name": "Generate Content (Groq API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        700,
+        200
+      ],
+      "id": "groq-api"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8088/message/sendText/Velox",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "HmA$11678243$"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $node[\"Webhook\"].json.body.target_group || \"201001668771@s.whatsapp.net\" }}\",\n  \"text\": \"{{ $node[\"if-need-content\"].json.custom_content || $node[\"Generate Content (Groq API)\"].json.choices[0].message.content }}\"\n}",
+        "options": {}
+      },
+      "name": "Publish to WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1000,
+        300
+      ],
+      "id": "publish-wa"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Inputs": {
+      "main": [
+        [
+          {
+            "node": "Need Content?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Need Content?": {
+      "main": [
+        [
+          {
+            "node": "Generate Content (Groq API)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Publish to WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Content (Groq API)": {
+      "main": [
+        [
+          {
+            "node": "Publish to WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

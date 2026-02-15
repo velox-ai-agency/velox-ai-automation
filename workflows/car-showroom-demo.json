@@ -1,0 +1,206 @@
+{
+  "name": "Velox - Car Showroom Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "car-demo",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ],
+      "id": "webhook-car"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.event }}",
+              "value2": "messages.upsert"
+            }
+          ]
+        }
+      },
+      "name": "Is Message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        300,
+        300
+      ],
+      "id": "if-msg"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.data.message.conversation || $json.data.message.extendedTextMessage.text || \"\" }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": ".*(شراء|بيع|معرض|سيارات|1).*",
+              "outputKey": "buy"
+            },
+            {
+              "value2": ".*(ايجار|إيجار|2).*",
+              "outputKey": "rent"
+            },
+            {
+              "value2": ".*(عنوان|موقع|3).*",
+              "outputKey": "location"
+            }
+          ]
+        },
+        "fallbackOutput": "welcome"
+      },
+      "name": "Intent Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        550,
+        300
+      ],
+      "id": "switch-intent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8088/message/sendText/Velox",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "HmA$11678243$"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $node[\"Webhook\"].json.data.key.remoteJid }}\",\n  \"text\": \"👋 أهلاً بك في *النجوم للسيارات* ⭐\\n\\nأنا مساعدك الذكي، كيف يمكنني مساعدتك اليوم؟\\n\\n1️⃣ *عرض السيارات للبيع* (جديد ومستعمل)\\n2️⃣ *سيارات للإيجار*\\n3️⃣ *عنوان المعرض*\\n\\nاكتب الرقم أو الخدمة المطلوبة.\"\n}",
+        "options": {}
+      },
+      "name": "Send Welcome",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        850,
+        500
+      ],
+      "id": "hr-welcome"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8088/message/sendText/Velox",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "HmA$11678243$"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $node[\"Webhook\"].json.data.key.remoteJid }}\",\n  \"text\": \"🚗 *أحدث السيارات المتاحة للبيع:*\\n\\n1️⃣ *Toyota Camry 2023*\\n💰 السعر: 1,250,000 ج.م (كسر زيرو)\\n\\n2️⃣ *Mercedes C200 2024*\\n💰 السعر: 4,400,000 ج.م (جديد)\\n\\n3️⃣ *Hyundai Elantra 2022*\\n💰 السعر: 950,000 ج.م (مستعمل)\\n\\nللمعاينة أو الحجز، أرسل كلمة *حجز*.\"\n}",
+        "options": {}
+      },
+      "name": "Send Buy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        850,
+        100
+      ],
+      "id": "hr-buy"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8088/message/sendText/Velox",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "HmA$11678243$"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $node[\"Webhook\"].json.data.key.remoteJid }}\",\n  \"text\": \"🔑 *سيارات للإيجار (يومي/شهري):*\\n\\n• *Kia Cerato:* 1,500 ج.م / يوم\\n• *Mitsubishi Lancer:* 1,200 ج.م / يوم\\n• *Nissan Sunny:* 1,000 ج.م / يوم\\n\\nللحجز أرسل تاريخ البداية.\"\n}",
+        "options": {}
+      },
+      "name": "Send Rent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        850,
+        300
+      ],
+      "id": "hr-rent"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Is Message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Message?": {
+      "main": [
+        [
+          {
+            "node": "Intent Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Router": {
+      "main": [
+        [
+          {
+            "node": "Send Buy",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Rent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Welcome",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    }
+  }
+}

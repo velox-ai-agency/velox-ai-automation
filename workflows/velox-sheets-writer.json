@@ -1,0 +1,99 @@
+{
+  "name": "Velox - Google Sheets Writer",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sheets/topics-bank",
+        "options": {}
+      },
+      "id": "webhook-topics",
+      "name": "Webhook - Topics",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 200]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sheets/posts-staging",
+        "options": {}
+      },
+      "id": "webhook-posts",
+      "name": "Webhook - Posts",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 500]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "1b-oPzYihdEj3UtINr0YDDKoSH5O4Q2s5ERIahZrzVP0",
+        "sheetName": "Topics_Bank",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "sheets-topics",
+      "name": "Append to Topics_Bank",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [500, 200],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-credentials",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "1b-oPzYihdEj3UtINr0YDDKoSH5O4Q2s5ERIahZrzVP0",
+        "sheetName": "Posts_Staging",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "sheets-posts",
+      "name": "Append to Posts_Staging",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [500, 500],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-credentials",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"status\":\"success\",\"message\":\"Added to {{ $node['Webhook - Topics'].json.sheet || 'Topics_Bank' }}\"}"
+      },
+      "id": "response",
+      "name": "Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [750, 350]
+    }
+  ],
+  "connections": {
+    "Webhook - Topics": {
+      "main": [[{"node": "Append to Topics_Bank", "type": "main", "index": 0}]]
+    },
+    "Webhook - Posts": {
+      "main": [[{"node": "Append to Posts_Staging", "type": "main", "index": 0}]]
+    },
+    "Append to Topics_Bank": {
+      "main": [[{"node": "Response", "type": "main", "index": 0}]]
+    },
+    "Append to Posts_Staging": {
+      "main": [[{"node": "Response", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

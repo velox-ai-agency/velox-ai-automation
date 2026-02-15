@@ -1,0 +1,202 @@
+{
+  "name": "Velox Central Dispatcher",
+  "nodes": [
+    {
+      "parameters": {
+        "instance": "Velox",
+        "events": [
+          "messages.upsert"
+        ]
+      },
+      "id": "trigger-1",
+      "name": "Evolution API Trigger",
+      "type": "n8n-nodes-evolution-api-english.evolutionApiTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.data.message.conversation || $json.data.message.extendedTextMessage.text || \"\" }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": ".*(service|خدمات).*",
+              "outputKey": "services"
+            },
+            {
+              "value2": ".*(pricing|أسعار).*",
+              "outputKey": "pricing"
+            },
+            {
+              "value2": ".*(book|حجز).*",
+              "outputKey": "book"
+            },
+            {
+              "value2": ".*(car|سيارة|عربية).*",
+              "outputKey": "car"
+            }
+          ]
+        },
+        "fallbackOutput": 3
+      },
+      "id": "router-1",
+      "name": "Keyword Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        350,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "sendText": {
+          "instance": "Velox",
+          "number": "={{ $('Evolution API Trigger').item.json.data.key.remoteJid }}",
+          "text": "🏗️ *Velox AI Services*\n\nWe specialize in:\n1️⃣ *WhatsApp AI Support Bots* — 24/7 bilingual support\n2️⃣ *Automated Content Engines* — Multi-platform social publishing\n3️⃣ *Lead Qualification Systems* — CRM-integrated pipelines\n4️⃣ *Custom AI Agent Deployments* — Full process automation\n\nReply with *Pricing* to see our rates."
+        }
+      },
+      "id": "send-services",
+      "name": "Send Services",
+      "type": "n8n-nodes-evolution-api-english.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        600,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "sendText": {
+          "instance": "Velox",
+          "number": "={{ $('Evolution API Trigger').item.json.data.key.remoteJid }}",
+          "text": "💰 *Velox AI Pricing*\n\n• *Quick Wins:* $500 - $1,500 (Single workflows)\n• *Workflow Systems:* $2,000 - $5,000 (Multi-step pipelines)\n• *AI Agent Deployments:* $5,000 - $15,000+ (Enterprise agents)\n• *Managed Retainer:* $1,000 - $3,000/mo\n\nReply with *Book* to schedule a consultation."
+        }
+      },
+      "id": "send-pricing",
+      "name": "Send Pricing",
+      "type": "n8n-nodes-evolution-api-english.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        600,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "sendText": {
+          "instance": "Velox",
+          "number": "={{ $('Evolution API Trigger').item.json.data.key.remoteJid }}",
+          "text": "📅 *Book Your Consultation*\n\nReady to automate your business? Choose a time that works for you here:\n\n🔗 https://calendly.com/veloxai\n\nI'll notify Hisham immediately once you've booked!"
+        }
+      },
+      "id": "send-booking",
+      "name": "Send Booking",
+      "type": "n8n-nodes-evolution-api-english.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        600,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "sendText": {
+          "instance": "Velox",
+          "number": "={{ $('Evolution API Trigger').item.json.data.key.remoteJid }}",
+          "text": "🚗 *Car Showroom Demo Activated!*\n\nWelcome to our AI-Powered Showroom. How can I help you today?\n\n1️⃣ View Inventory\n2️⃣ Get a Quote\n3️⃣ Schedule a Test Drive\n\n_This is a demo sub-workflow._"
+        }
+      },
+      "id": "car-demo",
+      "name": "Car Demo Reply",
+      "type": "n8n-nodes-evolution-api-english.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        600,
+        550
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "sendText": {
+          "instance": "Velox",
+          "number": "={{ $('Evolution API Trigger').item.json.data.key.remoteJid }}",
+          "text": "👋 Welcome to *Velox AI Automation Hub*!\n\nI'm your virtual assistant. How can I help you scale today?\n\nOptions:\n• *Services* — What we can build for you\n• *Pricing* — Investment tiers\n• *Book* — Schedule a consultation\n• *Car* — Try the Car Showroom Demo"
+        }
+      },
+      "id": "send-welcome",
+      "name": "Send Welcome",
+      "type": "n8n-nodes-evolution-api-english.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        600,
+        700
+      ]
+    }
+  ],
+  "connections": {
+    "Evolution API Trigger": {
+      "main": [
+        [
+          {
+            "node": "Keyword Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword Router": {
+      "main": [
+        [
+          {
+            "node": "Send Services",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Pricing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Booking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Car Demo Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

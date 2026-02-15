@@ -1,0 +1,109 @@
+{
+  "name": "VAOH: Calendar - Create Event",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vaoh-calendar-create",
+        "responseMode": "lastNode"
+      },
+      "id": "7c519988-c392-4c81-814b-9470c3f89a2e",
+      "name": "VAOH Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "calendarsUi": {
+            "calendarValues": [
+              {
+                "calendar": "primary",
+                "allDay": "=false"
+              }
+            ]
+          }
+        },
+        "start": "={{$json.start_date || $json.start}}",
+        "end": "={{$json.end_date || $json.end}}",
+        "summary": "={{$json.title || $json.summary}}",
+        "description": "={{$json.description || ''}}",
+        "options": {
+          "sendUpdates": "all"
+        }
+      },
+      "id": "bcaa7c23-43c4-4e35-87df-0736225cb8e1",
+      "name": "Create Google Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.1,
+      "position": [500, 300],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Personal Google Calendar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const event = $input.first().json;\nreturn [{\n  status: 'success',\n  event_id: event.id,\n  event_link: event.htmlLink,\n  summary: event.summary,\n  start: event.start.dateTime || event.start.date,\n  message: `Event created: ${event.summary}`\n}];"
+      },
+      "id": "8f9e5d4c-3b2a-4f1e-9c8d-7e6f5a4b3c2d",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9a8b7c6d-5e4f-4f3e-2b1c-0a9b8c7d6e5f",
+      "name": "Respond to Nadine",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "VAOH Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create Google Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Event": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Nadine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["vaoh", "calendar", "google"]
+}

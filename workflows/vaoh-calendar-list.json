@@ -1,0 +1,106 @@
+{
+  "name": "VAOH: Calendar - List Events",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vaoh-calendar-list",
+        "responseMode": "lastNode"
+      },
+      "id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "name": "VAOH Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "calendarsUi": {
+            "calendarValues": [
+              {
+                "calendar": "primary"
+              }
+            ]
+          }
+        },
+        "timeMin": "={{$json.time_min || $json.start}}",
+        "timeMax": "={{$json.time_max || $json.end}}",
+        "options": {
+          "maxResults": 10
+        }
+      },
+      "id": "b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e",
+      "name": "Get Calendar Events",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.1,
+      "position": [500, 300],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Personal Google Calendar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const events = $input.first().json;\nif (!Array.isArray(events) || events.length === 0) {\n  return [{ status: 'info', message: 'No events found for the specified time range.' }];\n}\nconst summary = events.slice(0, 5).map(e => {\n  const time = e.start.dateTime ? new Date(e.start.dateTime).toLocaleString() : e.start.date;\n  return `- ${e.summary} (${time})`;\n}).join('\\n');\nreturn [{\n  status: 'success',\n  event_count: events.length,\n  events: events.slice(0, 5),\n  message: `Found ${events.length} events.\\n\\n${summary}`\n}];"
+      },
+      "id": "c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f",
+      "name": "Format Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
+      "name": "Respond to Nadine",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "VAOH Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Calendar Events": {
+      "main": [
+        [
+          {
+            "node": "Format Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Events": {
+      "main": [
+        [
+          {
+            "node": "Respond to Nadine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["vaoh", "calendar", "google", "list"]
+}
